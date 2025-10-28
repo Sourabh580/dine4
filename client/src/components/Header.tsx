@@ -1,0 +1,36 @@
+import { RESTAURANT_NAME, LOGO_URL } from "../config";
+import { ShoppingBagIcon } from "@heroicons/react/24/outline";
+import { useCart } from "../contexts/CartContext";
+
+export function Header() {
+  const { getTotalItems } = useCart();
+  const itemCount = getTotalItems();
+
+  return (
+    <header className="sticky top-0 z-40 bg-background/95 backdrop-blur-sm border-b border-border">
+      <div className="max-w-7xl mx-auto px-4 md:px-8 h-16 md:h-20 flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          {LOGO_URL && (
+            <img
+              src={LOGO_URL}
+              alt={RESTAURANT_NAME}
+              className="h-10 md:h-12 w-auto"
+            />
+          )}
+          <h1 className="text-2xl md:text-3xl font-bold font-serif text-foreground">
+            {RESTAURANT_NAME}
+          </h1>
+        </div>
+        
+        {itemCount > 0 && (
+          <div className="relative" data-testid="cart-indicator">
+            <ShoppingBagIcon className="h-6 w-6 text-foreground" />
+            <span className="absolute -top-2 -right-2 bg-primary text-primary-foreground text-xs font-semibold rounded-full h-5 w-5 flex items-center justify-center">
+              {itemCount}
+            </span>
+          </div>
+        )}
+      </div>
+    </header>
+  );
+}
