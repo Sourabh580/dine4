@@ -1,6 +1,7 @@
 import { RESTAURANT_NAME, LOGO_URL } from "../config";
 import { ShoppingBagIcon } from "@heroicons/react/24/outline";
 import { useCart } from "../contexts/CartContext";
+import { ThemeToggle } from "./ThemeToggle";
 
 export function Header() {
   const { getTotalItems } = useCart();
@@ -22,14 +23,17 @@ export function Header() {
           </h1>
         </div>
         
-        {itemCount > 0 && (
-          <div className="relative" data-testid="cart-indicator">
-            <ShoppingBagIcon className="h-6 w-6 text-foreground" />
-            <span className="absolute -top-2 -right-2 bg-primary text-primary-foreground text-xs font-semibold rounded-full h-5 w-5 flex items-center justify-center">
-              {itemCount}
-            </span>
-          </div>
-        )}
+        <div className="flex items-center gap-2 md:gap-4">
+          <ThemeToggle />
+          {itemCount > 0 && (
+            <div className="relative" data-testid="cart-indicator">
+              <ShoppingBagIcon className="h-6 w-6 text-foreground" />
+              <span className="absolute -top-2 -right-2 bg-primary text-primary-foreground text-xs font-semibold rounded-full h-5 w-5 flex items-center justify-center">
+                {itemCount}
+              </span>
+            </div>
+          )}
+        </div>
       </div>
     </header>
   );
