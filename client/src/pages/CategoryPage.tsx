@@ -2,6 +2,8 @@ import { useRoute, useLocation } from "wouter";
 import { menu } from "../data/menu";
 import { ArrowLeftIcon, CheckCircleIcon, PlusIcon, MinusIcon } from "@heroicons/react/24/solid";
 import { useCart } from "../contexts/CartContext";
+import { useSearch } from "../contexts/SearchContext";
+import { filterMenuItems } from "../utils/searchUtils";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 
@@ -9,11 +11,13 @@ export default function CategoryPage() {
   const [, params] = useRoute("/category/:category");
   const [, setLocation] = useLocation();
   const { cart, addToCart, updateQuantity } = useCart();
+  const { searchQuery } = useSearch();
 
   const category = params?.category || "";
-  const items = menu[category] || [];
+  const allItems = menu[category] || [];
+  const items = filterMenuItems(allItems, searchQuery);
 
-  if (!items.length) {
+  if (!allItems.length) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <p className="text-muted-foreground">Category not found</p>
@@ -44,13 +48,22 @@ export default function CategoryPage() {
               {category}
             </h2>
             <p className="text-sm md:text-base text-muted-foreground">
-              {items.length} delicious items
+              {searchQuery
+                ? `${items.length} of ${allItems.length} items`
+                : `${items.length} delicious items`}
             </p>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 pb-24">
-          {items.map((item) => {
+        {items.length === 0 && searchQuery ? (
+          <div className="text-center py-12" data-testid="no-results">
+            <p className="text-muted-foreground">
+              No items found in {category} matching "{searchQuery}"
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 pb-24">
+            {items.map((item) => {
             const quantity = getItemQuantity(item.id);
             const isSelected = quantity > 0;
 
@@ -118,7 +131,8 @@ export default function CategoryPage() {
               </Card>
             );
           })}
-        </div>
+          </div>
+        )}
       </div>
     </div>
   );
